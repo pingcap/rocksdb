@@ -407,7 +407,11 @@ Status CompactionOutputs::AddToOutput(
   if (!s.ok()) {
     return s;
   }
-  builder_->Add(key, value);
+  if (c_iter.ikey().type == kTypeTitanBlobIndex) {
+    builder_->AddWithTitanBlobRawSize(key, value, c_iter.GetTitanBlobRawSize());
+  } else {
+    builder_->Add(key, value);
+  }
 
   stats_.num_output_records++;
   current_output_file_size_ = builder_->EstimatedFileSize();

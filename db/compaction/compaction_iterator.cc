@@ -162,6 +162,7 @@ void CompactionIterator::Next() {
     if (merge_out_iter_.Valid()) {
       key_ = merge_out_iter_.key();
       value_ = merge_out_iter_.value();
+      titan_blob_raw_size_ = UINT64_MAX;
       Status s = ParseInternalKey(key_, &ikey_, allow_data_in_errors_);
       // MergeUntil stops when it encounters a corrupt key and does not
       // include them in the result, so we expect the keys here to be valid.
@@ -391,6 +392,7 @@ bool CompactionIterator::InvokeFilterIfNeeded(bool* need_skip,
     }
 
     value_ = compaction_filter_value_;
+    titan_blob_raw_size_ = UINT64_MAX;
   } else if (decision == CompactionFilter::Decision::kRemoveAndSkipUntil) {
     *need_skip = true;
     compaction_filter_skip_until_.ConvertFromUserKey(kMaxSequenceNumber,
@@ -415,6 +417,7 @@ bool CompactionIterator::InvokeFilterIfNeeded(bool* need_skip,
     }
 
     value_ = compaction_filter_value_;
+    titan_blob_raw_size_ = UINT64_MAX;
   } else if (decision == CompactionFilter::Decision::kIOError) {
     if (!compaction_filter_->IsStackedBlobDbInternalCompactionFilter()) {
       status_ = Status::NotSupported(
@@ -452,6 +455,7 @@ bool CompactionIterator::InvokeFilterIfNeeded(bool* need_skip,
     }
 
     value_ = compaction_filter_value_;
+    titan_blob_raw_size_ = UINT64_MAX;
   }
 
   return true;
@@ -465,6 +469,7 @@ void CompactionIterator::NextFromInput() {
          !IsShuttingDown()) {
     key_ = input_.key();
     value_ = input_.value();
+    titan_blob_raw_size_ = UINT64_MAX;
     blob_value_.Reset();
     iter_stats_.num_input_records++;
     is_range_del_ = input_.IsDeleteRangeSentinelKey();
@@ -487,6 +492,9 @@ void CompactionIterator::NextFromInput() {
       break;
     }
     TEST_SYNC_POINT_CALLBACK("CompactionIterator:ProcessKV", &ikey_);
+    if (ikey_.type == kTypeTitanBlobIndex) {
+      titan_blob_raw_size_ = input_.GetTitanBlobRawSize();
+    }
     if (is_range_del_) {
       validity_info_.SetValid(kRangeDeletion);
       break;
@@ -1003,6 +1011,7 @@ void CompactionIterator::NextFromInput() {
         //       These will be correctly set below.
         key_ = merge_out_iter_.key();
         value_ = merge_out_iter_.value();
+        titan_blob_raw_size_ = UINT64_MAX;
         pik_status = ParseInternalKey(key_, &ikey_, allow_data_in_errors_);
         // MergeUntil stops when it encounters a corrupt key and does not
         // include them in the result, so we expect the keys here to valid.
@@ -1091,6 +1100,7 @@ bool CompactionIterator::ExtractLargeValueIfNeededImpl() {
   }
 
   value_ = blob_index_;
+  titan_blob_raw_size_ = UINT64_MAX;
 
   return true;
 }
@@ -1165,6 +1175,7 @@ void CompactionIterator::GarbageCollectBlobIfNeeded() {
     iter_stats_.total_blob_bytes_relocated += blob_index.size();
 
     value_ = blob_value_;
+    titan_blob_raw_size_ = UINT64_MAX;
 
     if (ExtractLargeValueIfNeededImpl()) {
       return;
@@ -1199,6 +1210,7 @@ void CompactionIterator::GarbageCollectBlobIfNeeded() {
 
     if (blob_decision == CompactionFilter::BlobDecision::kChangeValue) {
       value_ = compaction_filter_value_;
+      titan_blob_raw_size_ = UINT64_MAX;
 
       return;
     }
