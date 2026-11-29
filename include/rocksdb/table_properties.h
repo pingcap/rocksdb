@@ -112,6 +112,13 @@ class TablePropertiesCollector {
     return Add(key, value);
   }
 
+  // Optional Titan raw length for this exact key/value. UINT64_MAX is unknown.
+  virtual Status AddUserKeyWithTitanBlobRawSize(
+      const Slice& key, const Slice& value, EntryType type, SequenceNumber seq,
+      uint64_t file_size, uint64_t /*raw_size*/) {
+    return AddUserKey(key, value, type, seq, file_size);
+  }
+
   // Called after each new block is cut
   virtual void BlockAdd(uint64_t /* block_uncomp_bytes */,
                         uint64_t /* block_compressed_bytes_fast */,

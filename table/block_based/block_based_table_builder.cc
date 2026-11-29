@@ -984,6 +984,17 @@ BlockBasedTableBuilder::~BlockBasedTableBuilder() {
 }
 
 void BlockBasedTableBuilder::Add(const Slice& key, const Slice& value) {
+  AddImpl(key, value, nullptr);
+}
+
+void BlockBasedTableBuilder::AddWithTitanBlobRawSize(const Slice& key,
+                                                     const Slice& value,
+                                                     uint64_t raw_size) {
+  AddImpl(key, value, &raw_size);
+}
+
+void BlockBasedTableBuilder::AddImpl(const Slice& key, const Slice& value,
+                                     const uint64_t* titan_blob_raw_size) {
   Rep* r = rep_;
   assert(rep_->state != Rep::State::kClosed);
   if (!ok()) {
@@ -1067,7 +1078,7 @@ void BlockBasedTableBuilder::Add(const Slice& key, const Slice& value) {
     // TODO offset passed in is not accurate for parallel compression case
     NotifyCollectTableCollectorsOnAdd(key, value, r->get_offset(),
                                       r->table_properties_collectors,
-                                      r->ioptions.logger);
+                                      r->ioptions.logger, titan_blob_raw_size);
 
   } else if (value_type == kTypeRangeDeletion) {
     // TODO(yuzhangyu): handle range deletion entries for UDT in memtable only.
@@ -1075,7 +1086,7 @@ void BlockBasedTableBuilder::Add(const Slice& key, const Slice& value) {
     // TODO offset passed in is not accurate for parallel compression case
     NotifyCollectTableCollectorsOnAdd(key, value, r->get_offset(),
                                       r->table_properties_collectors,
-                                      r->ioptions.logger);
+                                      r->ioptions.logger, titan_blob_raw_size);
   } else {
     assert(false);
   }

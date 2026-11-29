@@ -89,7 +89,7 @@ void LogPropertiesCollectionError(Logger* info_log, const std::string& method,
 bool NotifyCollectTableCollectorsOnAdd(
     const Slice& key, const Slice& value, uint64_t file_size,
     const std::vector<std::unique_ptr<IntTblPropCollector>>& collectors,
-    Logger* info_log);
+    Logger* info_log, const uint64_t* titan_blob_raw_size = nullptr);
 
 void NotifyCollectTableCollectorsOnBlockAdd(
     const std::vector<std::unique_ptr<IntTblPropCollector>>& collectors,

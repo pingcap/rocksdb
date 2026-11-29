@@ -28,6 +28,12 @@ class IntTblPropCollector {
   // @params value  the value that is inserted into the table.
   virtual Status InternalAdd(const Slice& key, const Slice& value,
                              uint64_t file_size) = 0;
+  virtual Status InternalAddWithTitanBlobRawSize(const Slice& key,
+                                                 const Slice& value,
+                                                 uint64_t file_size,
+                                                 uint64_t /*raw_size*/) {
+    return InternalAdd(key, value, file_size);
+  }
 
   virtual void BlockAdd(uint64_t block_uncomp_bytes,
                         uint64_t block_compressed_bytes_fast,
@@ -68,6 +74,9 @@ class UserKeyTablePropertiesCollector : public IntTblPropCollector {
 
   virtual Status InternalAdd(const Slice& key, const Slice& value,
                              uint64_t file_size) override;
+  Status InternalAddWithTitanBlobRawSize(const Slice& key, const Slice& value,
+                                         uint64_t file_size,
+                                         uint64_t raw_size) override;
 
   virtual void BlockAdd(uint64_t block_uncomp_bytes,
                         uint64_t block_compressed_bytes_fast,
