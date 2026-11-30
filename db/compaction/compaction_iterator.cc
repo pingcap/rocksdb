@@ -469,6 +469,8 @@ void CompactionIterator::NextFromInput() {
          !IsShuttingDown()) {
     key_ = input_.key();
     value_ = input_.value();
+    // The hint belongs to this exact value, including its MVCC version. Reset
+    // before reading each input; paths replacing a value must also clear it.
     titan_blob_raw_size_ = UINT64_MAX;
     blob_value_.Reset();
     iter_stats_.num_input_records++;

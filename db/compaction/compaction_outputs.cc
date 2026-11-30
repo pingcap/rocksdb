@@ -407,6 +407,9 @@ Status CompactionOutputs::AddToOutput(
   if (!s.ok()) {
     return s;
   }
+  // Forward the hint only with records retained in this output SST. The output
+  // collectors rebuild Titan's size map and TiKV's range index after filtering
+  // and splitting, without carrying statistics for discarded records.
   if (c_iter.ikey().type == kTypeTitanBlobIndex) {
     builder_->AddWithTitanBlobRawSize(key, value, c_iter.GetTitanBlobRawSize());
   } else {
