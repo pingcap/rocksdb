@@ -114,8 +114,8 @@ class TablePropertiesCollector {
 
   // Optional original value length for this exact Titan BlobIndex. The hint
   // travels in memory alongside key/value; the index encoding stays unchanged.
-  // UINT64_MAX means unknown and zero is a known empty value. Unaware collectors
-  // retain their existing behavior through AddUserKey().
+  // UINT64_MAX means unknown and zero is a known empty value. Unaware
+  // collectors retain their existing behavior through AddUserKey().
   virtual Status AddUserKeyWithTitanBlobRawSize(
       const Slice& key, const Slice& value, EntryType type, SequenceNumber seq,
       uint64_t file_size, uint64_t /*raw_size*/) {
