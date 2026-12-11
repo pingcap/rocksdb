@@ -57,6 +57,10 @@ class SequenceIterWrapper : public InternalIterator {
     }
   }
   Slice key() const override { return inner_iter_->key(); }
+  uint64_t GetTitanBlobRawSize() const override {
+    return inner_iter_->GetTitanBlobRawSize();
+  }
+
   Slice value() const override { return inner_iter_->value(); }
 
   // Unused InternalIterator methods
@@ -255,6 +259,7 @@ class CompactionIterator {
   // Getters
   const Slice& key() const { return key_; }
   const Slice& value() const { return value_; }
+  uint64_t GetTitanBlobRawSize() const { return titan_blob_raw_size_; }
   const Status& status() const { return status_; }
   const ParsedInternalKey& ikey() const { return ikey_; }
   inline bool Valid() const { return validity_info_.IsValid(); }
@@ -429,6 +434,7 @@ class CompactionIterator {
   // Points to the value in the underlying iterator that corresponds to the
   // current output.
   Slice value_;
+  uint64_t titan_blob_raw_size_ = UINT64_MAX;
   // The status is OK unless compaction iterator encounters a merge operand
   // while not having a merge operator defined.
   Status status_;
